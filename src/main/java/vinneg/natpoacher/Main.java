@@ -53,7 +53,7 @@ public class Main extends Application {
             yOffset = (int) secOffset.getMinY();
         }
 
-        Label tar = new Label();
+        tar = new Label();
         tar.setPrefSize(120, 20);
         tar.setText("%d=T-R=%.2f".formatted(Seeker.threshold, Seeker.ratio));
 
