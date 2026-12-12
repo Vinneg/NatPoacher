@@ -79,6 +79,8 @@ public class Main extends Application {
                 over.hide();
                 magnify.setSelected(false);
 
+                robot.delay(500);
+
                 Optional.of(new java.awt.Rectangle(x - Seeker.R, y - Seeker.R, SIDE, SIDE))
                         .map(robot::createScreenCapture)
                         .map(Seeker::define)
@@ -236,8 +238,8 @@ public class Main extends Application {
         main.initStyle(StageStyle.UNDECORATED);
         main.setAlwaysOnTop(true);
         main.setResizable(false);
-        main.setX(xOffset + 1770);
-        main.setY(yOffset + 200);
+        main.setX(xOffset + 2400);
+        main.setY(yOffset + 300);
         main.setScene(mainScene);
 
         main.setOnCloseRequest(_ -> Worker.stop());

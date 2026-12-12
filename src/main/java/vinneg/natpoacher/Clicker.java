@@ -7,6 +7,8 @@ import java.awt.event.InputEvent;
 import java.awt.image.BufferedImage;
 import java.util.concurrent.ThreadLocalRandom;
 
+import static java.awt.event.KeyEvent.VK_ALT;
+import static java.awt.event.KeyEvent.VK_Z;
 import static java.lang.System.currentTimeMillis;
 
 public class Clicker {
@@ -69,6 +71,16 @@ public class Clicker {
         robot.keyPress(key);
         robot.delay(std());
         robot.keyRelease(key);
+    }
+
+    public void altZ() {
+        robot.keyPress(VK_ALT);
+        robot.keyPress(VK_Z);
+
+        std();
+
+        robot.keyRelease(VK_Z);
+        robot.keyRelease(VK_ALT);
     }
 
     private int std() {

@@ -11,15 +11,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import static java.awt.Color.GREEN;
+import static java.awt.Color.BLACK;
 import static vinneg.natpoacher.Log.log;
 
 public class Seeker {
 
     public static final int R = 15;
 
-    public static double ratio = 1.9;
-    public static int threshold = 120;
+    public static double ratio = 2;
+    public static int threshold = 60;
     private final List<Pixel> candidates = new LinkedList<>();
     private final BufferedImage image;
     private int cx;
@@ -60,13 +60,13 @@ public class Seeker {
         }
     }
 
-    public static boolean test(int rgb) {
+    public boolean test(int rgb) {
         int red = (rgb >> 16) & 0xFF;
         int green = (rgb >> 8) & 0xFF;
         int blue = rgb & 0xFF;
 
-        return red > threshold && red > green * ratio && red > blue * ratio;
-//        return red > green * RATIO && red > blue * RATIO;
+//        return red > Seeker.threshold && red > green * Seeker.ratio && red > blue * Seeker.ratio;
+        return green > Seeker.threshold && green > red * Seeker.ratio && green > blue * Seeker.ratio;
     }
 
     public Pixel central() {
@@ -206,7 +206,7 @@ public class Seeker {
     }
 
     public static BufferedImage define(BufferedImage img) {
-        final double dr = 1.2;
+        final double dr = 2;
 
         int width = img.getWidth();
         int height = img.getHeight();
@@ -221,7 +221,10 @@ public class Seeker {
                 int green = (rgb >> 8) & 0xFF;
                 int blue = rgb & 0xFF;
 
-                if (red > green * dr && red > blue * dr) {
+//                if (red > green * dr && red > blue * dr) {
+//                    candidates.put(new Pair<>(x, y), rgb);
+//                }
+                if (green > red * dr && green > blue * dr) {
                     candidates.put(new Pair<>(x, y), rgb);
                 }
             }
@@ -241,7 +244,8 @@ public class Seeker {
                     int rg = (r >> 8) & 0xFF;
                     int rb = r & 0xFF;
 
-                    return (int) Math.min((double) rr / rg, (double) rr / rb) - (int) Math.min((double) lr / lg, (double) lr / lb);
+//                    return (int) Math.min((double) rr / rg, (double) rr / rb) - (int) Math.min((double) lr / lg, (double) lr / lb);
+                    return (int) Math.min((double) rg / rr, (double) rg / rb) - (int) Math.min((double) lg / lr, (double) lg / lb);
                 }).limit(50)
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
 
@@ -252,7 +256,7 @@ public class Seeker {
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 if (filtered.get(new Pair<>(x, y)) == null) {
-                    copy.setRGB(x, y, GREEN.getRGB());
+                    copy.setRGB(x, y, BLACK.getRGB());
                 }
             }
         }
@@ -264,7 +268,8 @@ public class Seeker {
                     int g = (v >> 8) & 0xFF;
                     int b = v & 0xFF;
 
-                    return Math.min((double) r / g, (double) r / b);
+//                    return Math.min((double) r / g, (double) r / b);
+                    return Math.min((double) g / r, (double) g / b);
                 }).min()
                 .ifPresent(v -> ratio = v);
 

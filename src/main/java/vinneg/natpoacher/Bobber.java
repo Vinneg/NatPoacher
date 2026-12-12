@@ -7,8 +7,8 @@ import vinneg.natpoacher.Seeker.Mass;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 
+import static java.awt.Color.BLACK;
 import static java.awt.Color.BLUE;
-import static java.awt.Color.GREEN;
 import static vinneg.natpoacher.Log.log;
 
 public class Bobber {
@@ -22,6 +22,9 @@ public class Bobber {
     public final int y;
     public final Rectangle area;
     public Mass mass;
+
+    public static double ratio = 2;
+    public static int threshold = 48;
 
     public Bobber(Clicker clicker, ImageView peep) {
         this.clicker = clicker;
@@ -38,6 +41,14 @@ public class Bobber {
         mass = getRedness();
     }
 
+    public boolean test(int rgb) {
+        int red = (rgb >> 16) & 0xFF;
+        int green = (rgb >> 8) & 0xFF;
+        int blue = rgb & 0xFF;
+
+        return red > threshold && red > green * ratio && red > blue * ratio;
+    }
+
     private Mass getRedness() {
         BufferedImage image = clicker.bobber(this);
 
@@ -47,12 +58,12 @@ public class Bobber {
 
         for (int y = 0; y < SIDE; y++) {
             for (int x = 0; x < SIDE; x++) {
-                if (Seeker.test(image.getRGB(x, y))) {
+                if (test(image.getRGB(x, y))) {
                     m++;
                     xm += x;
                     ym += y;
                 } else {
-                    image.setRGB(x, y, GREEN.getRGB());
+                    image.setRGB(x, y, BLACK.getRGB());
                 }
             }
         }

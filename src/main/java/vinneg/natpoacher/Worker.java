@@ -35,6 +35,8 @@ public class Worker implements Runnable {
     public void run() {
         clicker.delay(2_000);
 
+        clicker.altZ();
+
         AtomicInteger noBobber = new AtomicInteger();
 
         while (!Thread.currentThread().isInterrupted()) {
@@ -52,6 +54,9 @@ public class Worker implements Runnable {
             if (Thread.currentThread().isInterrupted()) {
                 break;
             }
+
+            clicker.altZ();
+
             clicker.key(KeyEvent.VK_QUOTE);
             clicker.delay(1_500);
 
@@ -68,7 +73,11 @@ public class Worker implements Runnable {
                 m = Optional.of(seeker)
                         .map(Seeker::central)
                         .map(seeker::pull)
-                        .map(clicker::move)
+                        .map(v -> {
+                            v.y += 70;
+                            v.x -= 15;
+                            return v;
+                        }).map(clicker::move)
                         .orElse(null);
 
                 attempt++;
@@ -78,6 +87,8 @@ public class Worker implements Runnable {
             if (Thread.currentThread().isInterrupted()) {
                 break;
             }
+
+            clicker.altZ();
 
             if (m == null || attempt >= 15) {
                 log("Bobber not found %d times", noBobber.incrementAndGet());
