@@ -57,6 +57,10 @@ public class Clicker {
         return robot.createScreenCapture(bobber.area);
     }
 
+    public BufferedImage rect(Rectangle rect) {
+        return robot.createScreenCapture(rect);
+    }
+
     public void delay(int ms) {
         robot.delay(ms);
     }

@@ -55,7 +55,7 @@ public class Main extends Application {
 
         tar = new Label();
         tar.setPrefSize(120, 20);
-        tar.setText("%d=T-R=%.2f".formatted(Seeker.threshold, Seeker.ratio));
+        tar.setText("%d=T-R=%.2f".formatted(Bobber.threshold, Bobber.ratio));
 
         ImageView peep = new ImageView();
         peep.setFitWidth(120);
@@ -83,16 +83,16 @@ public class Main extends Application {
 
                 Optional.of(new java.awt.Rectangle(x - Seeker.R, y - Seeker.R, SIDE, SIDE))
                         .map(robot::createScreenCapture)
-                        .map(Seeker::define)
+                        .map(Bobber::define)
                         .ifPresent(v -> peep.setImage(SwingFXUtils.toFXImage(v, null)));
 
-                Optional.of(Seeker.threshold)
-                        .map(v -> Color.color((double) v / 256, v / Seeker.ratio / 256, v / Seeker.ratio / 256))
+                Optional.of(Bobber.threshold)
+                        .map(v -> Color.color((double) v / 256, v / Bobber.ratio / 256, v / Bobber.ratio / 256))
                         .map(v -> new BackgroundFill(v, CornerRadii.EMPTY, null))
                         .map(Background::new)
                         .ifPresent(tar::setBackground);
 
-                tar.setText("%d=T-R=%.2f".formatted(Seeker.threshold, Seeker.ratio));
+                tar.setText("%d=T-R=%.2f".formatted(Bobber.threshold, Bobber.ratio));
             } catch (AWTException _) {
             }
         });
@@ -145,10 +145,10 @@ public class Main extends Application {
         slave.initStyle(StageStyle.UTILITY);
         slave.initOwner(main);
         slave.setX(1370);
-        slave.setY(160);
+        slave.setY(60);
         slave.setOpacity(0.4);
         slave.setWidth(700);
-        slave.setHeight(500);
+        slave.setHeight(600);
 
         VBox root = new VBox(10);
 
@@ -178,7 +178,7 @@ public class Main extends Application {
                 log("win %d-%d %d-%d", x, y, width, height);
 
                 try {
-                    Worker.start(new Clicker(x, y, width, height), peep);
+                    Worker.start(new Clicker(x, y, width, height), peep, tar);
                 } catch (AWTException | NoSuchAlgorithmException ignore) {
                 }
             } else {
@@ -246,8 +246,8 @@ public class Main extends Application {
 
         main.show();
 
-        Optional.of(Seeker.threshold)
-                .map(v -> Color.color((double) v / 256, v / Seeker.ratio / 256, v / Seeker.ratio / 256))
+        Optional.of(Bobber.threshold)
+                .map(v -> Color.color((double) v / 256, v / Bobber.ratio / 256, v / Bobber.ratio / 256))
                 .map(v -> new BackgroundFill(v, CornerRadii.EMPTY, null))
                 .map(Background::new)
                 .ifPresent(tar::setBackground);

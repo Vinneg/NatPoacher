@@ -1,18 +1,8 @@
 package vinneg.natpoacher;
 
-import javafx.util.Pair;
-
 import java.awt.image.BufferedImage;
-import java.awt.image.ColorModel;
-import java.awt.image.WritableRaster;
-import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-
-import static java.awt.Color.BLACK;
-import static vinneg.natpoacher.Log.log;
 
 public class Seeker {
 
@@ -203,98 +193,6 @@ public class Seeker {
             return false;
         }
 
-    }
-
-    public static BufferedImage define(BufferedImage img) {
-        final double dr = 2;
-
-        int width = img.getWidth();
-        int height = img.getHeight();
-
-        Map<Pair<Integer, Integer>, Integer> candidates = new HashMap<>();
-
-        for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) {
-                int rgb = img.getRGB(x, y);
-
-                int red = (rgb >> 16) & 0xFF;
-                int green = (rgb >> 8) & 0xFF;
-                int blue = rgb & 0xFF;
-
-//                if (red > green * dr && red > blue * dr) {
-//                    candidates.put(new Pair<>(x, y), rgb);
-//                }
-                if (green > red * dr && green > blue * dr) {
-                    candidates.put(new Pair<>(x, y), rgb);
-                }
-            }
-        }
-
-        Map<Pair<Integer, Integer>, Integer> filtered = candidates.entrySet()
-                .stream()
-                .sorted((le, re) -> {
-                    int l = le.getValue();
-                    int r = re.getValue();
-
-                    int lr = (l >> 16) & 0xFF;
-                    int lg = (l >> 8) & 0xFF;
-                    int lb = l & 0xFF;
-
-                    int rr = (r >> 16) & 0xFF;
-                    int rg = (r >> 8) & 0xFF;
-                    int rb = r & 0xFF;
-
-//                    return (int) Math.min((double) rr / rg, (double) rr / rb) - (int) Math.min((double) lr / lg, (double) lr / lb);
-                    return (int) Math.min((double) rg / rr, (double) rg / rb) - (int) Math.min((double) lg / lr, (double) lg / lb);
-                }).limit(50)
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-
-        ColorModel cm = img.getColorModel();
-        WritableRaster raster = img.copyData(null);
-        BufferedImage copy = new BufferedImage(cm, raster, cm.isAlphaPremultiplied(), null);
-
-        for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) {
-                if (filtered.get(new Pair<>(x, y)) == null) {
-                    copy.setRGB(x, y, BLACK.getRGB());
-                }
-            }
-        }
-
-        filtered.values()
-                .stream()
-                .mapToDouble(v -> {
-                    int r = (v >> 16) & 0xFF;
-                    int g = (v >> 8) & 0xFF;
-                    int b = v & 0xFF;
-
-//                    return Math.min((double) r / g, (double) r / b);
-                    return Math.min((double) g / r, (double) g / b);
-                }).min()
-                .ifPresent(v -> ratio = v);
-
-        log("Ratio set to %f", ratio);
-
-        filtered.values()
-                .stream()
-                .mapToInt(v -> (v >> 16) & 0xFF)
-                .min()
-                .ifPresent(v -> threshold = v);
-
-        log("Threshold set to %d", threshold);
-
-        return copy;
-    }
-
-    private static String toRGB(List<Integer> source) {
-        return source.stream()
-                .map(rgb -> {
-                    int red = (rgb >> 16) & 0xFF;
-                    int green = (rgb >> 8) & 0xFF;
-                    int blue = rgb & 0xFF;
-
-                    return "[" + red + " " + green + " " + blue + "]";
-                }).collect(Collectors.joining(", "));
     }
 
 }

@@ -1,5 +1,6 @@
 package vinneg.natpoacher;
 
+import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 
 import java.awt.event.KeyEvent;
@@ -22,11 +23,13 @@ public class Worker implements Runnable {
 
     public final Clicker clicker;
     public final ImageView peep;
+    private final Label tar;
     public final MouseCursor mouseCursor;
 
-    public Worker(Clicker clicker, ImageView peep) throws NoSuchAlgorithmException {
+    public Worker(Clicker clicker, ImageView peep, Label tar) throws NoSuchAlgorithmException {
         this.clicker = clicker;
         this.peep = peep;
+        this.tar = tar;
 
         this.mouseCursor = new MouseCursor();
     }
@@ -45,7 +48,7 @@ public class Worker implements Runnable {
                 clicker.key(KeyEvent.VK_SEMICOLON);
                 clicker.delay(BUFF_CAST);
 
-                nextLure = currentTimeMillis() + BUFF_DURATION + 6_000;
+                nextLure = currentTimeMillis() + BUFF_DURATION + 1_000;
 
                 clicker.delay(1_000);
             }
@@ -56,6 +59,7 @@ public class Worker implements Runnable {
             }
 
             clicker.altZ();
+            clicker.key(KeyEvent.VK_B);
 
             clicker.key(KeyEvent.VK_QUOTE);
             clicker.delay(1_500);
@@ -74,7 +78,7 @@ public class Worker implements Runnable {
                         .map(Seeker::central)
                         .map(seeker::pull)
                         .map(v -> {
-                            v.y += 70;
+                            v.y += 80;
                             v.x -= 15;
                             return v;
                         }).map(clicker::move)
@@ -106,7 +110,7 @@ public class Worker implements Runnable {
             }
 
             // bobber found
-            Bobber bobber = new Bobber(clicker, peep);
+            Bobber bobber = new Bobber(clicker, peep, tar);
 
             log("Bobber found with redness %d", bobber.mass.m);
 
@@ -148,9 +152,9 @@ public class Worker implements Runnable {
         log("Fishing finished");
     }
 
-    public static void start(Clicker clicker, ImageView peep) throws NoSuchAlgorithmException {
+    public static void start(Clicker clicker, ImageView peep, Label tar) throws NoSuchAlgorithmException {
         if (main == null) {
-            Worker worker = new Worker(clicker, peep);
+            Worker worker = new Worker(clicker, peep, tar);
 
             main = new Thread(worker, UUID.randomUUID().toString());
         }
