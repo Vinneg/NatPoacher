@@ -8,16 +8,13 @@ import javafx.scene.layout.Background;
 import javafx.scene.layout.BackgroundFill;
 import javafx.scene.layout.CornerRadii;
 import javafx.scene.paint.Color;
-import javafx.util.Pair;
 import vinneg.natpoacher.Seeker.Mass;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.awt.image.ColorModel;
-import java.awt.image.WritableRaster;
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -101,7 +98,7 @@ public class Bobber {
         int green = (rgb >> 8) & 0xFF;
         int blue = rgb & 0xFF;
 
-        return red > threshold && red > green * ratio && red > blue * ratio;
+        return red > threshold && red > ratio * (green + blue);
     }
 
     private Mass getRedness() {
@@ -157,84 +154,55 @@ public class Bobber {
     }
 
     public static BufferedImage define(BufferedImage img) {
-        final double dr = 1.7;
-
         int width = img.getWidth();
         int height = img.getHeight();
 
-        Map<Pair<Integer, Integer>, Integer> candidates = new HashMap<>();
+        List<Double> sorted = new ArrayList<>(51);
+
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                double r = ratio(img.getRGB(x, y));
+
+                sorted.add(r);
+                sorted.sort(Comparator.reverseOrder());
+
+                if (sorted.size() > 50) {
+                    sorted.removeLast();
+                }
+            }
+        }
+
+        ratio = sorted.getLast();
+
+        log("Ratio set to %f", ratio);
+
+        threshold = 150;
 
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 int rgb = img.getRGB(x, y);
-
+                double r = ratio(rgb);
                 int red = (rgb >> 16) & 0xFF;
-                int green = (rgb >> 8) & 0xFF;
-                int blue = rgb & 0xFF;
 
-                if (red > green * dr && red > blue * dr) {
-                    candidates.put(new Pair<>(x, y), rgb);
-                }
-//                if (green > red * dr && green > blue * dr) {
-//                    candidates.put(new Pair<>(x, y), rgb);
-//                }
-            }
-        }
-
-        Map<Pair<Integer, Integer>, Integer> filtered = candidates.entrySet()
-                .stream()
-                .sorted((le, re) -> {
-                    int l = le.getValue();
-                    int r = re.getValue();
-
-                    int lr = (l >> 16) & 0xFF;
-                    int lg = (l >> 8) & 0xFF;
-                    int lb = l & 0xFF;
-
-                    int rr = (r >> 16) & 0xFF;
-                    int rg = (r >> 8) & 0xFF;
-                    int rb = r & 0xFF;
-
-                    return (int) Math.min((double) rr / rg, (double) rr / rb) - (int) Math.min((double) lr / lg, (double) lr / lb);
-//                    return (int) Math.min((double) rg / rr, (double) rg / rb) - (int) Math.min((double) lg / lr, (double) lg / lb);
-                }).limit(100)
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-
-        ColorModel cm = img.getColorModel();
-        WritableRaster raster = img.copyData(null);
-        BufferedImage copy = new BufferedImage(cm, raster, cm.isAlphaPremultiplied(), null);
-
-        for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) {
-                if (filtered.get(new Pair<>(x, y)) == null) {
-                    copy.setRGB(x, y, BLACK.getRGB());
+                if (r < ratio) {
+                    img.setRGB(x, y, BLACK.getRGB());
+                } else {
+                    threshold = Math.min(threshold, red);
                 }
             }
         }
 
-        filtered.values()
-                .stream()
-                .mapToDouble(v -> {
-                    int r = (v >> 16) & 0xFF;
-                    int g = (v >> 8) & 0xFF;
-                    int b = v & 0xFF;
+        log("Threshold set to %d", threshold);
 
-                    return Math.min((double) r / g, (double) r / b);
-//                    return Math.min((double) g / r, (double) g / b);
-                }).min()
-                .ifPresent(v -> ratio = v);
+        return img;
+    }
 
-//        log("Ratio set to %f", ratio);
+    private static double ratio(int rgb) {
+        int red = (rgb >> 16) & 0xFF;
+        int green = (rgb >> 8) & 0xFF;
+        int blue = rgb & 0xFF;
 
-        filtered.values()
-                .stream()
-                .mapToInt(v -> (v >> 16) & 0xFF)
-                .min()
-                .ifPresent(v -> threshold = v);
-
-//        log("Threshold set to %d", threshold);
-
-        return copy;
+        return ((double) red) / (double) (green + blue);
     }
 
     private static String toRGB(List<Integer> source) {
